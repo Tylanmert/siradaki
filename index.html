@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Sıradaki</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Sıradaki">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#0b0b0f;color:#f2f2f5;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0b0f}
+  .setup{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center}
+  .setup img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 40px rgba(255,107,74,.25)}
+  h1{font-size:22px;margin:20px 0 6px}
+  p{color:#9a9cab;font-size:14px;line-height:1.5;margin:0 0 20px;max-width:340px}
+  input{width:100%;max-width:360px;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid #2a2d38;background:#15161c;color:#f2f2f5;font-size:15px;outline:none}
+  input:focus{border-color:#ff6b4a}
+  button{margin-top:12px;width:100%;max-width:360px;padding:14px;border:0;border-radius:14px;background:#ff6b4a;color:#0b0b0f;font-weight:700;font-size:16px}
+  .err{color:#ff8a70;font-size:13px;min-height:18px;margin-top:10px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div id="setup" class="setup hidden">
+  <img src="icon-512.png" alt="">
+  <h1>Sıradaki</h1>
+  <p>Uygulama adresini bir kere yapıştır. Sadece bu cihazda saklanır.</p>
+  <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+  <button id="save">Kaydet ve aç</button>
+  <div id="err" class="err"></div>
+</div>
+<script>
+  var KEY = 'ir_app_url';
+  var RE = /https:\/\/script\.google\.com\/(?:a\/[^\/\s]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec/;
+  function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function open(u) {
+    var f = document.createElement('iframe');
+    f.src = u;
+    f.allow = 'clipboard-read; clipboard-write; web-share';
+    document.body.appendChild(f);
+  }
+  if (/[?&]sifirla\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} history.replaceState(null, '', location.pathname); }
+  var saved = get();
+  if (saved) open(saved);
+  else {
+    document.getElementById('setup').classList.remove('hidden');
+    document.getElementById('save').onclick = function () {
+      var m = (document.getElementById('url').value || '').match(RE);
+      if (!m) { document.getElementById('err').textContent = 'Bu bir uygulama adresi gibi görünmüyor. …/exec ile bitmeli.'; return; }
+      try { localStorage.setItem(KEY, m[0]); } catch (e) {}
+      document.getElementById('setup').classList.add('hidden');
+      open(m[0]);
+    };
+  }
+</script>
+</body>
+</html>

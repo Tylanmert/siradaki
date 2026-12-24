@@ -8,14 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Harcama">
-<meta name="theme-color" content="#0b0b0f">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  html,body{margin:0;height:100%;background:#0b0b0f;color:#f2f2f5;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0b0f}
+  html,body{margin:0;height:100%;background:#000;color:#f2f2f5;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
   .setup{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center}
   .setup img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 40px rgba(255,107,74,.25)}
   h1{font-size:22px;margin:20px 0 6px}
@@ -47,6 +47,12 @@
     document.body.appendChild(f);
   }
   if (/[?&]sifirla\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} history.replaceState(null, '', location.pathname); }
+  /* Uygulama, doğru anahtarla açılınca onu buraya bildirir: iOS iç çerçevenin kaydını silse de bir daha sorulmaz. */
+  addEventListener('message', function (e) {
+    var k = e.data && e.data.harcamaAnahtar;
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !/^[A-Za-z0-9]{8,64}$/.test(k || '') || !get()) return;
+    try { localStorage.setItem(KEY, get().split('?')[0] + '?k=' + k); } catch (err) {}
+  });
   var saved = get();
   if (saved) open(saved);
   else {
